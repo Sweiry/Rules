@@ -1,0 +1,60 @@
+name: 每日分流规则检查
+
+on:
+  schedule:
+    - cron: '17 21 * * *' # 北京时间次日 05:17
+  workflow_dispatch:
+
+concurrency:
+  group: rules-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rules:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 安装并校验 sing-box 1.14.9
+        working-directory: ${{ runner.temp }}
+        run: |
+          pkg=sing-box-1.14.9-linux-amd64
+          curl -fsSL --proto '=https' --max-time 90 --retry 2 "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/$pkg.tar.gz" -o core.tar.gz
+          echo '24cadd90f6907ea0c5786a7dd61a3bfc1aa6b6fd0c4455fcf8737b57f6018f33  core.tar.gz' | sha256sum -c -
+          tar xzf core.tar.gz "$pkg/sing-box"
+          echo "$PWD/$pkg" >> "$GITHUB_PATH"
+      - name: 检查上游并构建
+        run: |
+          python3 -m unittest -v test_update
+          python3 update.py
+          python3 build.py
+          python3 check.py
+          git diff --check
+          {
+            echo '### 本次规则差异'
+            echo '```'
+            git diff --stat -- Surge sing-box
+            cat updates.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: 校验通过后发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- updates.json Surge/*.list sing-box/*.json
+          if git diff --cached --quiet; then
+            echo "无变化，保留当前版本"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '同步分流规则和上游审查记录'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main

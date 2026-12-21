@@ -1,7 +1,10 @@
 """离线检查两种订阅的一致性、业务覆盖和共享域名边界。"""
 import json
+import re
 import subprocess
 from pathlib import Path
+
+from update import AUTO, HOST
 
 ROOT = Path(__file__).resolve().parent
 CASES = {
@@ -51,8 +54,11 @@ def check(tag):
     lines = (ROOT / "Surge" / f"{tag}.list").read_text().splitlines()
     expected = {f"{key.upper().replace('_', '-')},{host}"
                 for key, hosts in rule.items() for host in hosts}
-    if set(lines) != expected or len(lines) != len(expected):
+    if (not lines or set(rule) - {"domain", "domain_suffix"} or set(lines) != expected
+            or len(lines) != len(expected) or sum(map(len, rule.values())) != len(lines)):
         raise ValueError(f"{tag} 两端不一致或存在重复项")
+    if any(not HOST.fullmatch(h) for hosts in rule.values() for h in hosts):
+        raise ValueError(f"{tag} 含无效域名")
     if tag in CASES:
         for owner, hosts in CASES.items():
             for host in hosts.split():
@@ -61,8 +67,25 @@ def check(tag):
                 if (b"match rules." in log) != (owner == tag):
                     raise ValueError(f"{tag} 匹配异常 {host}")
     print(tag, len(lines), "OK")
+    return rule
+
+
+def conflicts(rules):
+    for tag, rule in rules.items():
+        for other, target in rules.items():
+            if tag == other:
+                continue
+            for host in rule["domain_suffix"] + rule.get("domain", []):
+                if host in target.get("domain", []) or any(
+                    host == d or host.endswith("." + d) for d in target["domain_suffix"]
+                ):
+                    raise ValueError(f"{tag} 与 {other} 重叠 {host}")
 
 
 if __name__ == "__main__":
-    for name in ("formula1", "HKbank", "paypal", "binance", "bochk", "hsbc_hk"):
+    for tag, hosts in json.loads((ROOT / "updates.json").read_text())["auto"].items():
+        if tag not in AUTO or not all(re.fullmatch(AUTO[tag], h) for h in hosts):
+            raise ValueError(f"{tag} 自动收录超出允许范围")
+    conflicts({name: check(name) for name in CASES if name})
+    for name in ("bochk", "hsbc_hk"):
         check(name)

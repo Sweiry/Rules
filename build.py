@@ -1,15 +1,8 @@
-"""用已审核的上游版本生成 Surge 与 sing-box 规则。"""
+"""从审核清单和已发布的自动补充项离线生成 Surge 与 sing-box 规则。"""
 import json
-import re
-import subprocess
 from pathlib import Path
-from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-V2FLY = "e94a158378ed32c15e3870bdee757fbfb4f4a62b"
-BINANCE = "bbc11e79619c2f8e864e20f03222d67992ebcce2"
-HKMA = "https://www.hkma.gov.hk/eng/smart-consumers/account-opening/contact-details-of-banks/"
-
 # 上游分类和审核通过的后缀。保留地区边界，不引入关键词或共享平台后缀。
 SOURCES = {
     "formula1": ("formula1", {"formula1.com", "f1.com", "f1tv.com"}),
@@ -40,14 +33,6 @@ HKMA_HOSTS = {"www.sc.com", "av.sc.com", "www.hkbea-cyberbanking.com"}
 
 
 def hk_banks():
-    page = fetch(HKMA)
-    hosts = {urlsplit(url).hostname for url in re.findall(r"""href=["'](https?://[^"']+)""", page, re.I)}
-    missing = (HKMA_HOSTS - hosts) | {
-        d for d in HKMA_SUFFIXES if not any(h and (h == d or h.endswith("." + d)) for h in hosts)
-    }
-    if missing:
-        raise ValueError(f"请复核金管局链接变化 {sorted(missing)}")
-
     # 网银、移动端及机构专用资源。共享平台只匹配已核对的主机名。
     suffixes = HKMA_SUFFIXES | {
         "hk.dbs.com", "hk.standardchartered.com", "hangsengbank.com.hk",
@@ -66,23 +51,10 @@ def hk_banks():
     return {"domain_suffix": sorted(suffixes), "domain": sorted(exact)}
 
 
-def fetch(url):
-    return subprocess.check_output([
-        "curl", "--proto", "=https", "-fsSL", "--max-time", "30", "--retry", "2",
-        url,
-    ], encoding="utf-8")
-
-
 def collect():
-    raw_base = "https://raw.githubusercontent.com/"
     data = {"HKbank": hk_banks()}
-    for tag, (category, approved) in SOURCES.items():
-        raw = fetch(f"{raw_base}v2fly/domain-list-community/{V2FLY}/data/{category}")
-        domains = {line.split()[0] for line in raw.splitlines()
-                   if line.strip() and not line.lstrip().startswith("#")}
-        if approved - domains:
-            raise ValueError(f"{tag} 上游缺失 {sorted(approved - domains)}")
-        data[tag] = {"domain_suffix": sorted(domains & approved)}
+    for tag, (_, approved) in SOURCES.items():
+        data[tag] = {"domain_suffix": sorted(approved)}
 
     # F1 TV 直播 CDN 及 F1 登录页引用的身份服务，仅匹配完整主机名。
     data["formula1"]["domain"] = sorted({
@@ -90,17 +62,18 @@ def collect():
         "assets.pingone.eu", "orchestrate-api.pingone.eu",
     })
 
-    doc = fetch(f"{raw_base}binance/binance-spot-api-docs/{BINANCE}/faqs/market_data_only.md")
-    hosts = set(re.findall(r"`(data-[a-z-]+\.binance\.vision)`", doc))
-    if hosts != {"data-api.binance.vision", "data-stream.binance.vision"}:
-        raise ValueError(f"请复核币安公开行情主机名 {sorted(hosts)}")
-    data["binance"]["domain"] = sorted(hosts | {"data.binance.vision"})
+    data["binance"]["domain"] = [
+        "data-api.binance.vision", "data-stream.binance.vision", "data.binance.vision",
+    ]
     # FraudNet 的 c.paypal.com 已由主域覆盖。Braintree 只选生产主机。
     data["paypal"]["domain"] = sorted({
         "api.braintreegateway.com", "assets.braintreegateway.com", "js.braintreegateway.com",
         "client-analytics.braintreegateway.com", "gstatic.braintreegateway.com",
         "www.braintreegateway.com", "payments.braintree-api.com",
     })
+    auto = json.loads((ROOT / "updates.json").read_text())["auto"]
+    for tag, hosts in auto.items():
+        data[tag]["domain"] = sorted(set(data[tag]["domain"]) | set(hosts))
     # 旧地址只覆盖原银行，避免旧订阅自动扩大到全部银行。
     for tag, suffix in (("bochk", "bochk.com"), ("hsbc_hk", "hsbc.com.hk")):
         data[tag] = {"domain_suffix": [suffix]}

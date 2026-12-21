@@ -54,4 +54,20 @@ RULE-SET,https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/HKbank.list,D
 - 币安和 PayPal 的后缀从 [V2Fly](https://github.com/v2fly/domain-list-community/tree/e94a158378ed32c15e3870bdee757fbfb4f4a62b/data) 筛选，保留[原始许可](LICENSE.v2fly)。行情主机来自[币安实时行情](https://github.com/binance/binance-spot-api-docs/blob/bbc11e79619c2f8e864e20f03222d67992ebcce2/faqs/market_data_only.md)及[历史数据](https://github.com/binance/binance-public-data)。
 - PayPal 核对 [FraudNet](https://developer.paypal.com/pay-upon-invoice/fraudnet)、[Braintree 生产端点](https://developer.paypal.com/braintree/docs/reference/general/braintree-ip-addresses)及[浏览器资源清单](https://developer.paypal.com/braintree/docs/reference/client-reference/javascript/v3/best-practices)。
 
-用 Python 3.9+ 和 curl 运行 `python3 build.py`。构建时读取金管局当前链接表、固定版本的 V2Fly 和币安文档，并合并人工核对的补充项。抓取失败、已选域名缺失或行情主机集合变化时在写入前停止。新增域名需复核后纳入。安装 sing-box 后运行 `python3 check.py` 检查两端内容、代表性域名和匹配边界。手动发布，客户端刷新只会获取已发布的内容。
+## 日常更新和复核
+
+[每日检查](https://github.com/Sweiry/Rules/actions/workflows/rules.yml) 计划于北京时间 05:17 运行，也支持从 main 手动触发。检查 V2Fly 三个服务分类、金管局银行表、币安行情文档、PayPal 的 Braintree 生产端点、F1 TV 入口及账户网页和脚本。只读取公开资料。客户端按自己的周期刷新。
+
+- [updates.json](updates.json) 中的 `auto` 保留已自动收录的精确主机。仅允许币安官方文档中已知行情主机的数字或地区变体，以及 Braintree 官方生产清单中已知网关的数字变体。匹配范围见 [update.py](update.py)。不自动添加域名后缀。
+- `review` 列出相对 [官方来源基线](baseline.json) 和 V2Fly 固定版本的新增、缺失项。新主域、共享服务和社区变更只供复核。来源缺失不会自动删规则。审核后修改 `build.py` 的收录清单，按来源更新基线。上游仅短暂变化时可查 Git 历史。
+- 每月复核最近的运行状态、待审项、自动补充、遗漏和跨服务影响。`month` 记录最近一次检查通过的月份，同月内容无变化时不提交。上游不可用、异常变化、冲突或测试失败均停止发布。回退时恢复上一版状态和两端规则，再复核上游及允许范围。
+
+本地用 Python 3.9+、curl 和 sing-box 复现。只重建已发布规则时跳过联网步骤 `update.py`。
+
+```sh
+python3 -B -m unittest test_update
+python3 -B update.py
+python3 -B build.py
+python3 -B check.py
+git diff -- updates.json Surge sing-box
+```
