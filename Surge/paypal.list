@@ -9,3 +9,10 @@ DOMAIN-SUFFIX,paypal.me
 DOMAIN-SUFFIX,paypal.us
 DOMAIN-SUFFIX,paypalinc.com
 DOMAIN-SUFFIX,paypalobjects.com
+DOMAIN,api.braintreegateway.com
+DOMAIN,assets.braintreegateway.com
+DOMAIN,client-analytics.braintreegateway.com
+DOMAIN,gstatic.braintreegateway.com
+DOMAIN,js.braintreegateway.com
+DOMAIN,payments.braintree-api.com
+DOMAIN,www.braintreegateway.com

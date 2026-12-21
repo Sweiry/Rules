@@ -14,6 +14,15 @@
         "paypal.us",
         "paypalinc.com",
         "paypalobjects.com"
+      ],
+      "domain": [
+        "api.braintreegateway.com",
+        "assets.braintreegateway.com",
+        "client-analytics.braintreegateway.com",
+        "gstatic.braintreegateway.com",
+        "js.braintreegateway.com",
+        "payments.braintree-api.com",
+        "www.braintreegateway.com"
       ]
     }
   ]

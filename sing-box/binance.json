@@ -5,16 +5,23 @@
       "domain_suffix": [
         "binance.cloud",
         "binance.com",
+        "binance.info",
         "binance.me",
+        "binance.net",
         "binanceapi.com",
         "binancecnt.com",
+        "bnappweb.black",
         "bnbstatic.com",
         "bntrace.com",
-        "bscdnweb.com"
+        "bsappapi.cc",
+        "bsappapi.com",
+        "bscdnweb.com",
+        "nftstatic.com"
       ],
       "domain": [
         "data-api.binance.vision",
-        "data-stream.binance.vision"
+        "data-stream.binance.vision",
+        "data.binance.vision"
       ]
     }
   ]
