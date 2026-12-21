@@ -33,7 +33,7 @@ jobs:
           echo "$PWD/$pkg" >> "$GITHUB_PATH"
       - name: 检查上游并构建
         run: |
-          python3 -m unittest -v test_update
+          python3 -m unittest -b -v test_update
           python3 update.py
           python3 build.py
           python3 check.py
