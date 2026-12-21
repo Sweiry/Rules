@@ -19,7 +19,7 @@
 RULE-SET,https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/bochk.list,DIRECT,extended-matching,update-interval=86400
 ```
 
-[sing-box 1.14+](https://sing-box.sagernet.org/en/docs/configuration/rule-set/) 可将以下对象加入 `route.rule_set`，再在路由或 DNS 规则中按标签引用。下载使用客户端配置的默认 HTTP 客户端。
+[sing-box 1.14+](https://sing-box.sagernet.org/en/docs/configuration/rule-set/) 可将以下对象加入 `route.rule_set`，再在路由或 DNS 规则中按标签引用。将 `Proxy` 换成已有的下载代理或选择器标签。已配置默认 HTTP 客户端时可省略 `http_client`。下载出口不决定业务流量的出口。
 
 ```json
 {
@@ -27,6 +27,7 @@ RULE-SET,https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/bochk.list,DI
   "tag": ["binance", "paypal", "bochk", "hsbc_hk"],
   "format": "source",
   "url": "https://raw.githubusercontent.com/Sweiry/Rules/main/sing-box/{tag}.json",
+  "http_client": {"detour": "Proxy"},
   "update_interval": "24h"
 }
 ```
