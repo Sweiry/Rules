@@ -10,8 +10,9 @@ V2FLY = "e94a158378ed32c15e3870bdee757fbfb4f4a62b"
 BINANCE = "bbc11e79619c2f8e864e20f03222d67992ebcce2"
 HKMA = "https://www.hkma.gov.hk/eng/smart-consumers/account-opening/contact-details-of-banks/"
 
-# 上游分类和审核通过的后缀。保留地区边界，不引入关键词或共享服务。
+# 上游分类和审核通过的后缀。保留地区边界，不引入关键词或共享平台后缀。
 SOURCES = {
+    "formula1": ("formula1", {"formula1.com", "f1.com", "f1tv.com"}),
     "binance": ("binance", {
         "binance.com", "binance.cloud", "binance.me", "binancecnt.com",
         "binanceapi.com", "bnbstatic.com", "bntrace.com", "bscdnweb.com",
@@ -82,6 +83,12 @@ def collect():
         if approved - domains:
             raise ValueError(f"{tag} 上游缺失 {sorted(approved - domains)}")
         data[tag] = {"domain_suffix": sorted(domains & approved)}
+
+    # F1 TV 直播 CDN 及 F1 登录页引用的身份服务，仅匹配完整主机名。
+    data["formula1"]["domain"] = sorted({
+        "f1prodlive.akamaized.net", "f1-api-cdn.opin.media", "jssdk.opin.media",
+        "assets.pingone.eu", "orchestrate-api.pingone.eu",
+    })
 
     doc = fetch(f"{raw_base}binance/binance-spot-api-docs/{BINANCE}/faqs/market_data_only.md")
     hosts = set(re.findall(r"`(data-[a-z-]+\.binance\.vision)`", doc))

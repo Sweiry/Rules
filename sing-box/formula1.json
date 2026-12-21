@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "f1.com",
+        "f1tv.com",
+        "formula1.com"
+      ],
+      "domain": [
+        "assets.pingone.eu",
+        "f1-api-cdn.opin.media",
+        "f1prodlive.akamaized.net",
+        "jssdk.opin.media",
+        "orchestrate-api.pingone.eu"
+      ]
+    }
+  ]
+}

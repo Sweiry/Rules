@@ -4,11 +4,20 @@
 
 | 服务 | Surge | sing-box | 覆盖 |
 | --- | --- | --- | --- |
+| Formula 1 / F1 TV | [formula1.list](https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/formula1.list) | [formula1.json](https://raw.githubusercontent.com/Sweiry/Rules/main/sing-box/formula1.json) | 3 个后缀和 5 个精确域名 |
 | HKbank | [HKbank.list](https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/HKbank.list) | [HKbank.json](https://raw.githubusercontent.com/Sweiry/Rules/main/sing-box/HKbank.json) | 28 家香港银行，36 个后缀和 24 个精确域名 |
 | Binance | [binance.list](https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/binance.list) | [binance.json](https://raw.githubusercontent.com/Sweiry/Rules/main/sing-box/binance.json) | 14 个后缀和 3 个行情主机名 |
 | PayPal | [paypal.list](https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/paypal.list) | [paypal.json](https://raw.githubusercontent.com/Sweiry/Rules/main/sing-box/paypal.json) | 11 个后缀和 7 个 Braintree 生产主机名 |
 
 `HKbank` 已包含中银香港、汇丰香港。旧 `bochk`、`hsbc_hk` 地址仍只匹配各自原有主域及子域。迁移时用 `HKbank` 替换两条旧订阅，同步调整路由和 DNS 引用，注意文件名大小写。
+
+## Formula 1 / F1 TV
+
+将 `formula1` 放在通用流媒体、CDN 和地区规则之前，登录、选片、直播与回放使用同一出口。若原配置使用 `formula1` 关键词，请在路由以及已有的 DNS 分流中同步替换，仅删除该关键词，保留同一条规则中的其他条件。播放期间尽量避免切换节点。
+
+- `formula1.com` 覆盖 [F1 TV](https://f1tv.formula1.com/)、[账户](https://account.formula1.com/)、OTT、媒体资源和实时计时等子域。`f1.com` 和 `f1tv.com` 来自 [V2Fly](https://github.com/v2fly/domain-list-community/blob/e94a158378ed32c15e3870bdee757fbfb4f4a62b/data/formula1)。观看入口以 F1 TV 官网为准。
+- 直播 CDN `f1prodlive.akamaized.net` 参考[社区流媒体清单](https://github.com/1-stream/1stream-public-utils/blob/main/stream.text.list)。另按登录页和其公开脚本精确收录 OPIN、PingOne 的四个主机。其他应用若访问相同的身份服务主机也会命中。
+- 不整域匹配 Akamai、CloudFront、PingOne 和 OPIN。播放器的测试素材、统计服务和广告域名不作为播放依赖加入。实际分片和授权服务可能随地区、比赛和设备变化。规则测试不包含付费实播，播放故障还可核对[官方错误码](https://f1help.formula1.com/article/error-codes)与[设备支持](https://f1help.formula1.com/article/Supported-devices)。
 
 ## 香港银行与验证服务
 
@@ -31,7 +40,7 @@ RULE-SET,https://raw.githubusercontent.com/Sweiry/Rules/main/Surge/HKbank.list,D
 ```json
 {
   "type": "remote",
-  "tag": ["binance", "paypal", "HKbank"],
+  "tag": ["formula1", "binance", "paypal", "HKbank"],
   "format": "source",
   "url": "https://raw.githubusercontent.com/Sweiry/Rules/main/sing-box/{tag}.json",
   "http_client": {"detour": "Proxy"},

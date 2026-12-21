@@ -1,10 +1,17 @@
-"""离线检查两种订阅的一致性、银行覆盖和共享域名边界。"""
+"""离线检查两种订阅的一致性、业务覆盖和共享域名边界。"""
 import json
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CASES = {
+    "formula1": """
+        formula1.com www.f1.com f1tv.com f1tv.formula1.com account.formula1.com
+        api.formula1.com id.formula1.com consent.formula1.com static.formula1.com
+        ott.formula1.com media.formula1.com livetiming.formula1.com
+        f1tv-cdn-cent-live.formula1.com f1prodlive.akamaized.net
+        f1-api-cdn.opin.media jssdk.opin.media assets.pingone.eu orchestrate-api.pingone.eu
+    """,
     "HKbank": """
         transaction.bochk.com retailbank.hsbc.com.hk www.hangseng.com retail.sc.com
         mobilehk.icbc.com.cn online.hkbea.com internet-banking.hk.dbs.com
@@ -27,6 +34,9 @@ CASES = {
         data-api.binance.vision data-stream.binance.vision bsappapi.com
     """,
     None: """
+        unrelated-formula1.example notformula1.com f1tv.formula1.com.invalid
+        other.akamaized.net x.f1prodlive.akamaized.net other.cloudfront.net
+        other.opin.media other.pingone.eu vod.cdn.tiled.media
         notbochk.com hsbc.com.hk.invalid www.hsbc.co.uk www.hsbc.com www.icbc.com.cn
         www.dbs.com www.ccb.com www.etnet.com.hk unrelated-paypal.example
         other.edge.sdk.awswaf.com other.online-metrix.net www.recaptcha.net
@@ -54,5 +64,5 @@ def check(tag):
 
 
 if __name__ == "__main__":
-    for name in ("HKbank", "paypal", "binance", "bochk", "hsbc_hk"):
+    for name in ("formula1", "HKbank", "paypal", "binance", "bochk", "hsbc_hk"):
         check(name)
