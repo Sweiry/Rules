@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "paypal.ca",
+        "paypal.com",
+        "paypal.com.cn",
+        "paypal.com.hk",
+        "paypal.com.sg",
+        "paypal.hk",
+        "paypal.jp",
+        "paypal.me",
+        "paypal.us",
+        "paypalinc.com",
+        "paypalobjects.com"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "binance.cloud",
+        "binance.com",
+        "binance.me",
+        "binanceapi.com",
+        "binancecnt.com",
+        "bnbstatic.com",
+        "bntrace.com",
+        "bscdnweb.com"
+      ],
+      "domain": [
+        "data-api.binance.vision",
+        "data-stream.binance.vision"
+      ]
+    }
+  ]
+}
