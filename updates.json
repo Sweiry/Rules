@@ -1,5 +1,12 @@
 {
   "auto": {},
   "month": "2026-12",
-  "review": {}
+  "review": {
+    "v2fly/binance": {
+      "added": [
+        "binancefuture.com"
+      ],
+      "missing": []
+    }
+  }
 }
